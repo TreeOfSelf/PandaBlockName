@@ -22,6 +22,13 @@ public class BlockPickMixin {
 		BlockEntity blockEntity = level.getBlockEntity(pos);
 		if (blockEntity != null) {
 			ItemStack stack = cir.getReturnValue();
+			if (level instanceof net.minecraft.world.level.Level world) {
+				ItemStack contents = me.TreeOfSelf.PandaBlockName.Contents.get(blockEntity, world.registryAccess());
+				if (!contents.isEmpty() && ItemStack.isSameItem(stack, contents)) {
+					cir.setReturnValue(contents.copyWithCount(stack.getCount()));
+					return;
+				}
+			}
 			ComponentTransfer.itemFromBlockEntity(blockEntity, stack);
 			cir.setReturnValue(stack);
 		}

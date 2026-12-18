@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import me.TreeOfSelf.PandaBlockName.Contents;
 import me.TreeOfSelf.PandaBlockName.ItemData;
 import me.TreeOfSelf.PandaBlockName.PandaBlockNameConfig;
 import net.minecraft.core.BlockPos;
@@ -169,24 +170,26 @@ public class BlockDropMixin {
 			items.addAll(additionalItems);
 		} else {
 			List<ItemStack> items = cir.getReturnValue();
-			if (blockEntity.components().has(DataComponents.CUSTOM_NAME)) {
-				for (ItemStack item : items) {
-					item.set(DataComponents.CUSTOM_NAME, blockEntity.components().get(DataComponents.CUSTOM_NAME));
-				}
-			}
-			if (blockEntity.components().has(DataComponents.LORE)) {
-				for (ItemStack item : items) {
-					item.set(DataComponents.LORE, blockEntity.components().get(DataComponents.LORE));
-				}
-			}
+			// A plant in a pot or a candle on a cake comes back as it went in; the block's own name stays on the block's item
+			ItemStack contents = Contents.get(blockEntity, world.registryAccess());
 			CompoundTag customData = null;
 			if (blockEntity.components().has(DataComponents.CUSTOM_DATA)) {
 				customData = blockEntity.components().get(DataComponents.CUSTOM_DATA).copyTag();
 			}
-			if (customData != null && customData.contains("itemCustomData_1")) {
-				for (ItemStack item : items) {
-					CompoundTag itemCustomData = customData.getCompoundOrEmpty("itemCustomData_1");
-					item.set(DataComponents.CUSTOM_DATA, CustomData.of(itemCustomData));
+			for (ItemStack item : items) {
+				if (!contents.isEmpty() && ItemStack.isSameItem(item, contents)) {
+					item.applyComponents(contents.getComponentsPatch());
+					contents = ItemStack.EMPTY;
+					continue;
+				}
+				if (blockEntity.components().has(DataComponents.CUSTOM_NAME)) {
+					item.set(DataComponents.CUSTOM_NAME, blockEntity.components().get(DataComponents.CUSTOM_NAME));
+				}
+				if (blockEntity.components().has(DataComponents.LORE)) {
+					item.set(DataComponents.LORE, blockEntity.components().get(DataComponents.LORE));
+				}
+				if (customData != null && customData.contains("itemCustomData_1")) {
+					item.set(DataComponents.CUSTOM_DATA, CustomData.of(customData.getCompoundOrEmpty("itemCustomData_1")));
 				}
 			}
 		}
