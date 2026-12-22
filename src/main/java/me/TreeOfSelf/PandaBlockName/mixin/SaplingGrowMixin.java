@@ -34,7 +34,7 @@ public class SaplingGrowMixin {
 			RandomSource random,
 			BlockPos origin,
 			CallbackInfoReturnable<Boolean> cir,
-			@Local(name = "rootPositions") Set<BlockPos> rootPositions,
+			@Local(name = "roots") Set<BlockPos> rootPositions,
 			@Local(name = "trunks") Set<BlockPos> trunks,
 			@Local(name = "foliage") Set<BlockPos> foliage,
 			@Local(name = "decorations") Set<BlockPos> decorations
